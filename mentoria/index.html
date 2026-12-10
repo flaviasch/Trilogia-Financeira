@@ -1444,7 +1444,7 @@
     <a href="https://www.instagram.com/flavia.schuscimann" target="_blank" rel="noopener">Instagram</a>
     <a href="/privacidade/">Política de Privacidade</a>
   </nav>
-  <p class="footer__copy">© 2026 Flávia Schusciman · CFP® · Todos os direitos reservados</p>
+  <p class="footer__copy">© <span data-ano>2026</span> Flávia Schusciman · CFP® · Todos os direitos reservados</p>
   <p class="footer__copy">Razão social: FLAVIA CAROLINA SCHUSCIMAN LTDA | CNPJ: 60.920.809/0001-63</p>
 </footer>
 
@@ -1528,5 +1528,6 @@ window.addEventListener('scroll', () => {
 
 
 </script>
+<script>document.querySelectorAll("[data-ano]").forEach(function(e){e.textContent=new Date().getFullYear()})</script>
 </body>
 </html>
