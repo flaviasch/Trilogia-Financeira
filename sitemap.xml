@@ -74,7 +74,7 @@
   </url>
   <url>
     <loc>https://flaviaschusciman.com/blog/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -366,6 +366,12 @@
   <url>
     <loc>https://flaviaschusciman.com/blog/dinheiro-em-casal-quando-so-um-dos-dois-quer-planejar/</loc>
     <lastmod>2026-12-15</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://flaviaschusciman.com/blog/checklist-imposto-de-renda-dezembro-organizar-antes-de-marco/</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
