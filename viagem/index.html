@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de viagem | Flávia Schusciman</title>
+  <meta name="description" content="Simulador gratuito para planejar a sua viagem: compare carro e avião, defina o teto e confira se o parcelamento termina antes da viagem." />
+  <link rel="canonical" href="https://flaviaschusciman.com/viagem/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://flaviaschusciman.com/viagem/" />
+  <meta property="og:title" content="Simulador de viagem | Flávia Schusciman" />
+  <meta property="og:description" content="Simulador gratuito para planejar a sua viagem: compare carro e avião, defina o teto e confira se o parcelamento termina antes da viagem." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600&family=Manrope:wght@400;500;600;700&family=Cormorant:ital,wght@0,600;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/doulos" rel="stylesheet" />
+  <style>
+    /* Rodapé do site (mesmas regras do blog) */
+    :where(body, footer, footer *) { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #0D2B45; --navy-light: #1a3d5c; --navy-dark: #081e30;
+      --gold: #CFAE65; --gold-light: #E8CD8C; --gold-dark: #a88a3f;
+      --white: #FFFFFF; --off-white: #EFE2CE; --cream: #F8F1E7;
+      --gray: #6E5A49; --gray-light: #F1E8DA; --text: #2B1B10; --border: #E3D4BE;
+    }
+    body { font-family: 'Manrope', sans-serif; background: #0A0806; }
+    footer { background: var(--navy-dark); padding: 48px 40px; text-align: center; }
+    footer .logo { font-family: 'Doulos SIL', 'Fraunces', Georgia, serif; font-size: 22px; color: var(--gold); font-weight: 700; margin-bottom: 12px; }
+    footer p { color: rgba(255,255,255,.45); font-size: 13px; line-height: 1.7; }
+    footer a { color: rgba(255,255,255,.45); text-decoration: none; }
+    footer a:hover { color: var(--gold); }
+    .footer-links { display: flex; gap: 24px; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
+    @media (max-width: 640px) {
+    footer { padding: 40px 20px; }
+    }
+    /* Espaço para a barra fixa do simulador não cobrir o rodapé */
+    @media (max-width: 919px) { footer { padding-bottom: 132px; } }
+  </style>
+  <style>
+    /* Simulador: estilos originais, isolados em .simv */
+/* Plano: mundo escuro e quente da marca. Cartões sobre noir, ouro só em fios e destaques, caramelo para o realce em itálico. Duas colunas no desktop, resumo fixo ao lado. */
+.simv{
+  --noir:#0A0806;--charcoal:#1A1510;--espresso:#2C1E12;--bronze-dk:#4A3520;--bronze:#7A5C3A;
+  --bronze-md:#A67C52;--caramel:#C4956A;--sand:#D4B896;--offwhite:#FAF6EF;--gold:#B8892A;--gold-lt:#D9B65A;
+  --display:"Cormorant","Times New Roman",serif;--body:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){.simv,.simv *,.simv *::before,.simv *::after{animation:none!important;transition:none!important}}
+.simv,.simv *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+.simv{margin:0;background:var(--noir);color:var(--offwhite);font-family:var(--body);font-weight:300;font-size:17px;line-height:1.55}
+.simv h1,.simv h2,.simv h3{font-family:var(--display);font-weight:600;letter-spacing:-0.035em;line-height:1.02;margin:0;text-wrap:balance}
+.simv h1 em,.simv h2 em{font-style:italic;font-weight:500;color:var(--caramel)}
+.simv p{margin:0}
+.simv a{color:var(--gold-lt)}
+.simv button{font:inherit;cursor:pointer}
+.simv :focus-visible{outline:2px solid var(--gold-lt);outline-offset:2px}
+.simv .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.simv .top{display:flex;justify-content:space-between;gap:12px;padding:22px 0 0;font-size:14px;color:var(--sand);font-weight:300}
+.simv .hero{display:flex;gap:22px;align-items:center;padding:34px 0 8px}
+.simv .hero svg{flex:none;width:58px;height:auto}
+.simv .hero h1{font-size:clamp(46px,9vw,76px)}
+.simv .lead{max-width:60ch;color:var(--sand);margin:14px 0 0;font-size:18px}
+.simv .rule{height:2px;width:120px;margin:22px 0 0;background:linear-gradient(90deg,var(--gold),var(--gold-lt))}
+.simv .note{margin:26px 0 0;padding:14px 16px;border:1px solid var(--bronze-dk);border-left:3px solid var(--gold);background:var(--charcoal);border-radius:6px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:15px;color:var(--sand)}
+.simv .note[hidden]{display:none}
+.simv .btns{display:flex;gap:10px;flex-wrap:wrap}
+.simv .btn{border:1px solid var(--bronze);background:transparent;color:var(--offwhite);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:400}
+.simv .btn:hover{border-color:var(--caramel);color:var(--caramel)}
+.simv .btn.solid{background:var(--bronze-dk);border-color:var(--bronze-dk)}
+.simv .btn.solid:hover{background:var(--bronze);color:var(--offwhite)}
+.simv .grid{display:grid;gap:26px;margin-top:30px;align-items:start}
+@media (min-width:920px){.simv .grid{grid-template-columns:minmax(0,1fr) 350px}.simv .side{position:sticky;top:18px}.simv .bar{display:none!important}.simv{padding-bottom:0}}
+.simv .steps{display:grid;gap:18px;min-width:0}
+.simv .card{background:var(--charcoal);border:1px solid var(--espresso);border-radius:10px;padding:22px 20px}
+.simv .card h2{font-size:34px}
+.simv .kicker{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--caramel);font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.simv .kicker::before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+.simv .help{color:var(--sand);font-size:15px;margin:10px 0 0;max-width:62ch}
+.simv .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.simv .f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.simv .f>span:first-child{font-size:14px;color:var(--sand);font-weight:400}
+.simv .in{display:flex;align-items:center;background:var(--noir);border:1px solid var(--bronze-dk);border-radius:6px;min-width:0}
+.simv .in:focus-within{border-color:var(--gold-lt)}
+.simv .in i{font-style:normal;color:var(--bronze-md);padding-left:12px;font-size:15px}
+.simv .in b{font-weight:300;color:var(--bronze-md);padding-right:12px;font-size:15px}
+.simv .in input,.simv .in select{flex:1;min-width:0;width:100%;background:transparent;border:0;color:var(--offwhite);font:inherit;font-weight:400;padding:11px 12px;outline:none}
+.simv .in i+input{padding-left:6px}
+.simv .in input::placeholder{color:var(--bronze-md)}
+.simv .in select{appearance:none}
+.simv .in select option{background:var(--charcoal)}
+.simv input[type=number]{-moz-appearance:textfield}
+.simv input[type=number]::-webkit-outer-spin-button,.simv input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.simv input[type=date]{color-scheme:dark}
+.simv .sub{margin-top:22px;padding-top:18px;border-top:1px solid var(--espresso)}
+.simv .sub h3{font-size:26px;font-family:var(--display)}
+.simv .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.simv .opt{border:1px solid var(--bronze-dk);border-radius:8px;padding:14px 14px 12px;cursor:pointer;display:block;position:relative;background:var(--noir)}
+.simv .opt input{position:absolute;opacity:0}
+.simv .opt:has(input:checked){border-color:var(--gold-lt);background:var(--espresso)}
+.simv .opt:has(input:focus-visible){outline:2px solid var(--gold-lt);outline-offset:2px}
+.simv .opt small{display:block;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--caramel);font-weight:500}
+.simv .opt strong{display:block;font-family:var(--display);font-size:38px;font-weight:600;letter-spacing:-0.03em;line-height:1.1;margin-top:4px}
+.simv .opt span{font-size:14px;color:var(--sand)}
+.simv .opt em{display:block;font-style:normal;font-size:13px;color:var(--gold-lt);margin-top:6px;min-height:1.2em}
+.simv .diff{margin-top:12px;font-size:15px;color:var(--sand)}
+.simv .diff b{color:var(--offwhite);font-weight:500}
+.simv .pass{display:grid;gap:12px;margin-top:18px}
+.simv .row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px;border:1px solid var(--espresso);border-radius:8px;background:var(--noir)}
+.simv .row .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sand);padding-bottom:12px;white-space:nowrap}
+.simv .row .chk input{width:18px;height:18px;accent-color:var(--gold)}
+.simv .row .share{grid-column:1/-1;font-size:13px;color:var(--bronze-md)}
+.simv .row .share.off{color:var(--caramel)}
+.simv .row .rm{border:0;background:transparent;color:var(--bronze-md);font-size:13px;padding:0 0 12px;text-decoration:underline}
+.simv .row .rm:hover{color:var(--caramel)}
+@media (max-width:620px){.simv .row{grid-template-columns:1fr 1fr}.simv .row .f:first-child{grid-column:1/-1}.simv .cmp{grid-template-columns:1fr}.simv .row .rm{padding:0 0 12px}}
+.simv .fora{margin-top:12px;font-size:15px;color:var(--sand)}
+.simv .add{margin-top:14px}
+.simv .pay{margin-top:18px;border:1px solid var(--bronze-dk);border-radius:8px;padding:16px;background:var(--noir)}
+.simv .pay .s{display:inline-block;font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+.simv .pay .s.ok{background:var(--gold-lt);color:var(--noir)}
+.simv .pay .s.late{border:1px dashed var(--caramel);color:var(--caramel)}
+.simv .pay .s.nd{border:1px solid var(--bronze);color:var(--sand)}
+.simv .pay p+p{margin-top:8px}
+.simv .pay b{font-weight:500}
+.simv .side .card{border-color:var(--bronze-dk)}
+.simv .side h2{font-size:30px}
+.simv .tot{font-family:var(--display);font-size:58px;font-weight:600;letter-spacing:-0.035em;line-height:1;margin-top:10px}
+.simv .line{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--sand);margin-top:8px}
+.simv .line b{color:var(--offwhite);font-weight:500}
+.simv .chip{display:inline-block;margin-top:14px;font-size:14px;font-weight:500;padding:6px 14px;border-radius:999px}
+.simv .chip.ok{background:var(--gold-lt);color:var(--noir)}
+.simv .chip.over{border:1px dashed var(--caramel);color:var(--caramel);background:var(--espresso)}
+.simv .chip.nd{border:1px solid var(--bronze);color:var(--sand)}
+.simv .brk{margin-top:20px;padding-top:16px;border-top:1px solid var(--espresso);display:grid;gap:11px}
+.simv .br{font-size:14px}
+.simv .br .h{display:flex;justify-content:space-between;gap:10px;color:var(--sand)}
+.simv .br .h b{color:var(--offwhite);font-weight:400}
+.simv .br .t{height:6px;border-radius:3px;background:var(--espresso);margin-top:5px;overflow:hidden}
+.simv .br .t i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));border-radius:3px}
+.simv .sidebtn{margin-top:20px;width:100%}
+.simv .ptxt{display:none;width:100%;margin-top:10px;min-height:150px;background:var(--noir);color:var(--offwhite);border:1px solid var(--bronze-dk);border-radius:6px;padding:10px;font:inherit;font-size:13px}
+.simv .ptxt.on{display:block}
+.simv .msg{font-size:13px;color:var(--gold-lt);margin-top:8px;min-height:1.2em;text-align:center}
+.simv .bar{position:fixed;left:0;right:0;bottom:0;background:var(--espresso);border-top:1px solid var(--bronze-dk);padding:10px 20px;display:flex;justify-content:space-between;gap:14px;align-items:center;z-index:5}
+.simv .bar div{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--sand)}
+.simv .bar strong{display:block;font-family:var(--display);font-size:26px;letter-spacing:-0.02em;text-transform:none;color:var(--offwhite);font-weight:600;line-height:1.1}
+.simv .bar .r{text-align:right}
+.simv .end{margin:40px 0 0;padding:28px 22px;border:1px solid var(--bronze-dk);border-radius:10px;background:var(--espresso)}
+.simv .end h2{font-size:38px}
+.simv .end p{color:var(--sand);margin-top:12px;max-width:60ch}
+.simv .cta{display:inline-block;margin-top:18px;background:var(--bronze-dk);color:var(--offwhite);text-decoration:none;padding:13px 24px;border-radius:999px;font-weight:500;border:1px solid var(--bronze)}
+.simv .cta:hover{background:var(--bronze)}
+.simv .foot{padding:26px 0 30px;font-size:13px;color:var(--bronze-md);max-width:70ch}
+    .simv button.cta { font: inherit; font-weight: 500; cursor: pointer; }
+    .simv dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 24px 20px; background: #1A1510; color: #FAF6EF; border: 1px solid #7A5C3A; border-radius: 12px; }
+    .simv dialog::backdrop { background: rgba(10,8,6,.78); }
+    .simv dialog h2 { font-size: 32px; }
+    .simv dialog .f { margin-top: 14px; }
+    .simv .aceite { display: flex; gap: 10px; margin-top: 16px; font-size: 14px; color: #D4B896; }
+    .simv .aceite input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #B8892A; }
+    .simv .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+    .simv .acoes .cta { margin-top: 0; }
+    .simv .erro { color: #C4956A; font-size: 14px; margin-top: 12px; }
+    .simv .hp { position: absolute; left: -9999px; }
+    .simv [hidden] { display: none !important; }
+  </style>
+  <style>
+    /* Aviso de cookies na paleta desta página (o /cookies.js usa estilo inline) */
+    #aviso-cookies { background: #1A1510 !important; color: #FAF6EF !important; border-color: #4A3520 !important; font-family: 'Outfit', system-ui, sans-serif !important; }
+    #aviso-cookies a { color: #D9B65A !important; }
+    #aviso-cookies button { border-color: #7A5C3A !important; color: #FAF6EF !important; }
+    #aviso-cookies button:last-child { background: #D9B65A !important; border-color: #D9B65A !important; color: #0A0806 !important; }
+  </style>
+<!-- Meta Pixel: carregado só com consentimento, ver /cookies.js -->
+<script src="/cookies.js" defer></script>
+</head>
+<body>
+
+<div class="simv">
+<div class="wrap">
+  <div class="top"><span>@flavia.schuscimann</span><span>Planejadora financeira</span></div>
+
+  <header>
+    <div class="hero">
+      <svg viewBox="0 0 599.02 536.86" role="img" aria-label="Trilogia Financeira" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gld" x1="94.04" y1="603.08" x2="504.76" y2="192.35" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c58829"/><stop offset=".1" stop-color="#f1d8a5"/><stop offset=".17" stop-color="#d9b16f"/><stop offset=".26" stop-color="#f0d283"/><stop offset=".41" stop-color="#dbb26b"/><stop offset=".54" stop-color="#f5d988"/><stop offset=".6" stop-color="#f6f0bf"/><stop offset=".65" stop-color="#ebcb80"/><stop offset=".87" stop-color="#d3a35b"/><stop offset=".95" stop-color="#e4c487"/><stop offset="1" stop-color="#d9b16f"/></linearGradient></defs><path fill="url(#gld)" d="M192.08,268.1c-11.03-73.09,5.76-149.89,46.67-211.46,18.53-24.27,47.82-78.01,82.77-47.53,42.6,42.43,71.92,97.46,83.24,156.48,19.12,93.26-11.16,191.74-71.95,263.82-8.89-7.51-17.27-15.61-25.08-24.23,90.32-103.6,90.97-271.04-8.19-369.06-57.03,58.07-84.53,141.91-73.64,222.52-10.38,2.31-20.65,5.11-30.74,8.44-1.03.34-2.06.68-3.08,1.03ZM598.23,488.38c-23.89-91.7-93.28-169.23-181.54-203.53-2.27,11.44-5.17,22.76-8.67,33.89,75.06,30.68,134.02,97.12,155.84,175.17-78.71,20.25-165.4,2.56-229.53-47.4l-.04.05c-15.67-12.2-30.13-26.08-42.91-41.29l.04-.05c-21.66-26.62-39.17-56.78-51.32-88.87-11.37,2.44-22.57,5.66-33.5,9.62,42.09,121.69,160.75,212.83,291.09,210.85,32.82-3.17,109.99,2.35,100.55-48.45ZM264.83,446.47c-64.14,49.98-150.84,67.69-229.57,47.43,21.82-78.04,80.76-144.46,155.79-175.15l-.02-.07c18.4-7.5,37.62-13.1,57.19-16.56l.02.06c33.81-5.43,68.77-5.43,102.58-.01h0c3.54-11.04,6.33-22.32,8.35-33.73-92.8-16.59-193.2,6.44-264.4,69.61C49.32,377.36,16.32,430.27.88,488.38c-8.91,45.45,52.23,44.09,82.55,47.91,73.79,4.64,148.67-19.2,206.46-65.31-.81-.71-1.61-1.42-2.41-2.14-7.92-7.07-15.47-14.55-22.65-22.37Z"/></svg>
+      <h1>Simulador de <em>viagem</em></h1>
+    </div>
+    <p class="lead">Preencha com os números da sua viagem e veja o custo de cada escolha antes de viajar. A decisão é sua. O simulador só mostra a conta.</p>
+    <div class="rule"></div>
+    <div class="note" id="exnote">
+      <span id="extext">Estes valores são de exemplo. Troque pelos seus ou limpe tudo para começar do zero.</span>
+      <div class="btns"><button class="btn solid" id="clear" type="button">Limpar tudo</button><button class="btn" id="restore" type="button">Restaurar exemplo</button></div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <div class="steps">
+
+      <section class="card" aria-labelledby="t1">
+        <div class="kicker">Passo 1</div>
+        <h2 id="t1">Viagem e <em>teto</em></h2>
+        <p class="help">O teto vem antes do destino. Defina quanto você aceita gastar e depois veja o que cabe.</p>
+        <div class="fields" id="f-viagem"></div>
+      </section>
+
+      <section class="card" aria-labelledby="t2">
+        <div class="kicker">Passo 2</div>
+        <h2 id="t2">Carro ou <em>avião</em></h2>
+        <p class="help">Compare tudo que cada opção traz junto: no avião, bagagem e aluguel de carro no destino; no carro, pedágio e noites na estrada. Escolha o meio que entra na sua conta.</p>
+        <div class="cmp">
+          <label class="opt"><input type="radio" name="meio" value="carro" id="meio-carro"><small>Carro</small><strong id="v-carro">R$ 0</strong><span id="h-carro"></span><em id="e-carro"></em></label>
+          <label class="opt"><input type="radio" name="meio" value="aviao" id="meio-aviao"><small>Avião</small><strong id="v-aviao">R$ 0</strong><span id="h-aviao"></span><em id="e-aviao"></em></label>
+        </div>
+        <p class="diff" id="diff"></p>
+        <div class="sub"><h3>No carro</h3><div class="fields" id="f-carro"></div></div>
+        <div class="sub"><h3>No avião</h3><div class="fields" id="f-aviao"></div></div>
+      </section>
+
+      <section class="card" aria-labelledby="t3">
+        <div class="kicker">Passo 3</div>
+        <h2 id="t3">Hospedagem e <em>refeições</em></h2>
+        <p class="help">Comida parece pequena e soma. Defina um valor por dia, para todas as pessoas juntas.</p>
+        <div class="fields" id="f-hosp"></div>
+      </section>
+
+      <section class="card" aria-labelledby="t4">
+        <div class="kicker">Passo 4</div>
+        <h2 id="t4"><em>Passeios</em></h2>
+        <p class="help">Coloque preço em cada passeio e marque o que entra no plano. Com o preço à vista, você enxerga o que está trocando por cada um.</p>
+        <div class="pass" id="pass"></div>
+        <p class="fora" id="fora"></p>
+        <button class="btn add" id="addp" type="button">Adicionar passeio</button>
+      </section>
+
+      <section class="card" aria-labelledby="t5">
+        <div class="kicker">Passo 5</div>
+        <h2 id="t5">Extras e <em>folga</em></h2>
+        <p class="help">Extra é tudo que você não planejou e quer comprar. Com valor definido, vira escolha. A folga cobre o imprevisto: defina a sua em percentual.</p>
+        <div class="fields" id="f-extras"></div>
+      </section>
+
+      <section class="card" aria-labelledby="t6">
+        <div class="kicker">Passo 6</div>
+        <h2 id="t6">Pagamento e <em>parcelas</em></h2>
+        <p class="help">Parcelar não é pecado. A regra é parcelar até o início da viagem, para viajar com tudo pago e sem parcela depois da volta.</p>
+        <div class="fields" id="f-parc"></div>
+        <div class="pay" id="pay" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Resumo da viagem">
+      <div class="card">
+        <div class="kicker">Resumo</div>
+        <h2 id="s-dest">Sua <em>viagem</em></h2>
+        <div class="tot" id="s-total">R$ 0</div>
+        <div class="line"><span>Teto definido</span><b id="s-teto">R$ 0</b></div>
+        <div class="line"><span id="s-saldo-l">Saldo</span><b id="s-saldo">R$ 0</b></div>
+        <span class="chip nd" id="s-chip">Defina o teto</span>
+        <div class="brk" id="s-brk"></div>
+        <button class="btn solid sidebtn" id="copy" type="button">Copiar resumo</button>
+        <div class="msg" id="msg" role="status"></div>
+        <button class="btn solid sidebtn" type="button" data-plano>Gerar meu plano em PDF</button>
+        <textarea class="ptxt" id="ptxt" readonly aria-label="Resumo para copiar"></textarea>
+      </div>
+    </aside>
+  </main>
+
+  <section class="end">
+    <h2>Quer dicas curtas para organizar o <em>dinheiro</em>?</h2>
+    <p>Para organizar o dinheiro antes de viajar e ao longo do ano, entre no Grupo VIP Clareza Financeira pelo botão abaixo. Você recebe dicas rápidas de organização financeira no WhatsApp.</p>
+    <a class="cta" href="https://chat.whatsapp.com/LAHPbkJV5Qx92RFotFbRru" target="_blank" rel="noopener">Entrar no Grupo VIP</a>
+    <p>Leve a sua viagem planejada em PDF, junto com o guia.</p>
+    <button class="cta" type="button" data-plano>Gerar meu plano em PDF</button>
+  </section>
+  <p class="foot">Simulador educativo de Flávia Schusciman, planejadora financeira. Usa só os números que você digita, que ficam no seu navegador e não são enviados nem salvos. Não recomenda produto financeiro. Parcelas simuladas sem juros: se o seu parcelamento tiver juros, use o valor final cobrado.</p>
+</div>
+
+<div class="bar" id="bar"><div>Total previsto<strong id="b-total">R$ 0</strong></div><div class="r"><span id="b-l">Saldo</span><strong id="b-saldo">R$ 0</strong></div></div>
+
+<dialog id="plano-dlg" aria-labelledby="plano-titulo">
+  <h2 id="plano-titulo">Seu plano em <em>PDF</em></h2>
+  <form id="plano-form">
+    <p class="help">Deixe seu contato para baixar o plano da sua viagem e o guia. Os valores do simulador não são enviados.</p>
+    <label class="f"><span>Nome</span><span class="in"><input id="plano-nome" type="text" autocomplete="name" required maxlength="100"></span></label>
+    <label class="f"><span>E-mail</span><span class="in"><input id="plano-email" type="email" autocomplete="email" required maxlength="200"></span></label>
+    <label class="f"><span>WhatsApp com DDD</span><span class="in"><input id="plano-whatsapp" type="tel" autocomplete="tel" required maxlength="20"></span></label>
+    <label class="hp" aria-hidden="true">Site<input id="plano-site" type="text" tabindex="-1" autocomplete="off"></label>
+    <label class="aceite"><input id="plano-ok" type="checkbox" required><span>Aceito que Flávia Schusciman use meus dados para me enviar conteúdos e ofertas por e-mail e WhatsApp, conforme a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+    <div class="acoes"><button class="cta" id="plano-enviar" type="submit">Liberar meu PDF</button></div>
+  </form>
+  <div id="plano-pronto" hidden>
+    <p class="help">Pronto. Baixe os dois arquivos.</p>
+    <div class="acoes">
+      <button class="cta" id="plano-baixar" type="button">Baixar meu plano</button>
+      <a class="cta" href="/viagem/guia-de-planejamento-de-viagem.pdf" download target="_blank" rel="noopener">Baixar o guia</a>
+    </div>
+  </div>
+  <p class="erro" id="plano-erro" role="alert"></p>
+  <div class="acoes"><button class="btn" id="plano-fechar" type="button">Fechar</button></div>
+</dialog>
+
+<script>
+(function(){
+  var BRL0=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  var BRL2=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+  var DATA=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  function $(id){return document.getElementById(id);}
+  function num(v){var n=parseFloat(v);return isFinite(n)&&n>0?n:0;}
+  function pad(n){return String(n).padStart(2,'0');}
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function parseISO(s){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;
+    var p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);
+    return d.getMonth()===p[1]-1?d:null;
+  }
+  function addMonths(d,k){
+    var y=d.getFullYear(),m=d.getMonth()+k,last=new Date(y,m+1,0).getDate();
+    return new Date(y,m,Math.min(d.getDate(),last));
+  }
+  function money(v){return Math.abs(v-Math.round(v))<0.005?BRL0.format(v):BRL2.format(v);}
+
+  /* Parcelamento: quantas parcelas vencem ate o inicio da viagem */
+  function parcelas(valor,n,primeira,inicio){
+    var out={ok:false};
+    var d1=parseISO(primeira),d2=parseISO(inicio);
+    valor=num(valor);n=Math.floor(num(n));
+    if(!valor||!n||!d1||!d2)return out;
+    var max=0;
+    while(max<120&&addMonths(d1,max)<=d2)max++;
+    var antes=Math.min(n,max),depois=n-antes,val=valor/n;
+    out={ok:true,valor:valor,n:n,parcela:val,antes:antes,depois:depois,totalDepois:val*depois,max:max,
+      maxParcela:max>0?valor/max:0,ultima:addMonths(d1,n-1),inicio:d2};
+    return out;
+  }
+  window.__parcelas=parcelas;window.__addMonths=addMonths;
+
+  function exemplo(){
+    var t=new Date();
+    return {v:1,destino:'Destino de exemplo',pessoas:'2',dias:'7',teto:'9000',meio:'carro',
+      carro:{combustivel:'900',pedagio:'300',noites:'1',diaria:'350',outros:'100',horas:'28'},
+      aviao:{passagem:'2400',bagagem:'400',aluguel:'800',combAluguel:'150',transporte:'100',horas:'6'},
+      hosp:{diarias:'6',valor:'450'},ref:{porDia:'250'},
+      passeios:[{nome:'Passeio essencial',valor:'300',prio:'essencial',entra:true},
+                {nome:'Passeio desejável',valor:'450',prio:'desejavel',entra:true},
+                {nome:'Passeio extra',valor:'250',prio:'desejavel',entra:false}],
+      extras:'400',folga:'10',
+      parc:{valor:'6000',n:'6',primeira:iso(addMonths(new Date(t.getFullYear(),t.getMonth(),5),1)),inicio:iso(addMonths(t,4))}};
+  }
+  function vazio(){
+    return {v:1,destino:'',pessoas:'',dias:'',teto:'',meio:'carro',
+      carro:{combustivel:'',pedagio:'',noites:'',diaria:'',outros:'',horas:''},
+      aviao:{passagem:'',bagagem:'',aluguel:'',combAluguel:'',transporte:'',horas:''},
+      hosp:{diarias:'',valor:''},ref:{porDia:''},passeios:[],extras:'',folga:'',
+      parc:{valor:'',n:'',primeira:'',inicio:''}};
+  }
+  var S=exemplo(),isEx=true;
+
+  function get(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k];},o);}
+  function set(o,p,v){var ks=p.split('.'),l=ks.pop();ks.reduce(function(a,k){return a[k];},o)[l]=v;}
+
+  function field(label,path,o){
+    o=o||{};
+    var id='f-'+path.replace(/\./g,'-'),type=o.type||'number';
+    var attrs=type==='number'?' inputmode="decimal" min="0" step="any"':'';
+    var pre=o.pre?'<i>'+o.pre+'</i>':'',suf=o.suf?'<b>'+o.suf+'</b>':'';
+    return '<label class="f" for="'+id+'"><span>'+label+'</span><span class="in">'+pre+
+      '<input id="'+id+'" data-path="'+path+'" type="'+type+'"'+attrs+(o.ph?' placeholder="'+o.ph+'"':'')+'>'+suf+'</span></label>';
+  }
+  function build(){
+    $('f-viagem').innerHTML=field('Destino','destino',{type:'text',ph:'Para onde você vai'})+field('Pessoas','pessoas')+field('Dias de viagem','dias')+field('Teto de gasto','teto',{pre:'R$'});
+    $('f-carro').innerHTML=field('Combustível (ida e volta)','carro.combustivel',{pre:'R$'})+field('Pedágio (ida e volta)','carro.pedagio',{pre:'R$'})+
+      field('Noites na estrada','carro.noites')+field('Valor por noite','carro.diaria',{pre:'R$'})+field('Estacionamento e transporte no destino','carro.outros',{pre:'R$'})+field('Horas ao volante (total)','carro.horas',{suf:'h'});
+    $('f-aviao').innerHTML=field('Passagens (todas as pessoas)','aviao.passagem',{pre:'R$'})+field('Bagagem','aviao.bagagem',{pre:'R$'})+
+      field('Aluguel de carro (total, com seguro)','aviao.aluguel',{pre:'R$'})+field('Combustível do carro alugado','aviao.combAluguel',{pre:'R$'})+
+      field('Outros transportes no destino (app, táxi)','aviao.transporte',{pre:'R$'})+field('Horas de deslocamento (total)','aviao.horas',{suf:'h'});
+    $('f-hosp').innerHTML=field('Diárias no destino','hosp.diarias')+field('Valor por diária','hosp.valor',{pre:'R$'})+field('Refeições por dia (todas as pessoas)','ref.porDia',{pre:'R$'});
+    $('f-extras').innerHTML=field('Valor reservado para extras','extras',{pre:'R$'})+field('Folga para imprevisto','folga',{suf:'%'});
+    $('f-parc').innerHTML=field('Valor a parcelar','parc.valor',{pre:'R$'})+field('Número de parcelas','parc.n')+
+      field('Vencimento da primeira parcela','parc.primeira',{type:'date'})+field('Início da viagem','parc.inicio',{type:'date'});
+  }
+  function fill(){
+    var els=document.querySelectorAll('[data-path]');
+    for(var i=0;i<els.length;i++){var v=get(S,els[i].getAttribute('data-path'));els[i].value=v==null?'':v;}
+    $('meio-carro').checked=S.meio!=='aviao';$('meio-aviao').checked=S.meio==='aviao';
+    updateNote();
+    renderPass();
+  }
+
+  function updateNote(){
+    $('extext').textContent=isEx?'Estes valores são de exemplo. Troque pelos seus ou limpe tudo para começar do zero.':'Você já alterou os valores. Limpe tudo para recomeçar ou volte ao exemplo.';
+  }
+
+  function renderPass(){
+    var box=$('pass'),h='';
+    S.passeios.forEach(function(p,i){
+      h+='<div class="row" data-i="'+i+'">'+
+        '<label class="f"><span>Passeio</span><span class="in"><input data-k="nome" type="text" placeholder="Nome do passeio" aria-label="Nome do passeio '+(i+1)+'"></span></label>'+
+        '<label class="f"><span>Preço</span><span class="in"><i>R$</i><input data-k="valor" type="number" inputmode="decimal" min="0" step="any" aria-label="Preço do passeio '+(i+1)+'"></span></label>'+
+        '<label class="f"><span>Prioridade</span><span class="in"><select data-k="prio" aria-label="Prioridade do passeio '+(i+1)+'"><option value="essencial">Essencial</option><option value="desejavel">Desejável</option></select></span></label>'+
+        '<div><label class="chk"><input data-k="entra" type="checkbox"> Entra no plano</label><button class="rm" type="button" data-rm="'+i+'">Remover</button></div>'+
+        '<div class="share" data-share></div></div>';
+    });
+    box.innerHTML=h||'<p class="help" style="margin:0">Nenhum passeio na lista. Adicione o primeiro.</p>';
+    var rows=box.querySelectorAll('.row');
+    rows.forEach(function(r,i){
+      var p=S.passeios[i];
+      r.querySelector('[data-k=nome]').value=p.nome;
+      r.querySelector('[data-k=valor]').value=p.valor;
+      r.querySelector('[data-k=prio]').value=p.prio;
+      r.querySelector('[data-k=entra]').checked=!!p.entra;
+    });
+  }
+
+  function calc(){
+    var c=S.carro,a=S.aviao;
+    var carro=num(c.combustivel)+num(c.pedagio)+num(c.noites)*num(c.diaria)+num(c.outros);
+    var aviao=num(a.passagem)+num(a.bagagem)+num(a.aluguel)+num(a.combAluguel)+num(a.transporte);
+    var transp=S.meio==='aviao'?aviao:carro;
+    var hosp=num(S.hosp.diarias)*num(S.hosp.valor);
+    var ref=num(S.ref.porDia)*num(S.dias);
+    var entra=S.passeios.filter(function(p){return p.entra;}),fora=S.passeios.filter(function(p){return !p.entra;});
+    var pass=entra.reduce(function(s,p){return s+num(p.valor);},0);
+    var passFora=fora.reduce(function(s,p){return s+num(p.valor);},0);
+    var extras=num(S.extras);
+    var sub=transp+hosp+ref+pass+extras;
+    var folga=sub*num(S.folga)/100;
+    var total=sub+folga,teto=num(S.teto);
+    return {carro:carro,aviao:aviao,transp:transp,hosp:hosp,ref:ref,pass:pass,passFora:passFora,nFora:fora.length,extras:extras,folga:folga,sub:sub,total:total,teto:teto,saldo:teto-total};
+  }
+
+  function refresh(){
+    var r=calc(),teto=r.teto;
+    var meioN=S.meio==='aviao'?'avião':'carro';
+    /* comparacao */
+    $('v-carro').textContent=money(r.carro);$('v-aviao').textContent=money(r.aviao);
+    $('h-carro').textContent=num(S.carro.horas)?num(S.carro.horas)+' h ao volante':'Horas ao volante não informadas';
+    $('h-aviao').textContent=num(S.aviao.horas)?num(S.aviao.horas)+' h de deslocamento':'Horas de deslocamento não informadas';
+    $('e-carro').textContent=S.meio!=='aviao'?'Na sua conta':'';$('e-aviao').textContent=S.meio==='aviao'?'Na sua conta':'';
+    var d=r.carro-r.aviao;
+    $('diff').innerHTML=(r.carro===0&&r.aviao===0)?'Preencha os dois lados para comparar.':
+      (d===0?'Os dois custam o mesmo.':'O carro custa <b>'+money(Math.abs(d))+'</b> '+(d<0?'a menos':'a mais')+' que o avião. O preço não é a única conta: considere horas, cansaço e imprevistos.');
+    /* passeios */
+    var rows=$('pass').querySelectorAll('.row');
+    rows.forEach(function(row,i){
+      var p=S.passeios[i],sh=row.querySelector('[data-share]'),v=num(p.valor);
+      var pct=teto?Math.round(v/teto*1000)/10:null;
+      sh.className='share'+(p.entra?'':' off');
+      sh.textContent=(p.entra?'Entra no plano':'Fica de fora')+(pct!==null&&v?'. Pesa '+String(pct).replace('.',',')+'% do teto.':'.');
+    });
+    $('fora').textContent=r.nFora?'Ficaram de fora '+r.nFora+(r.nFora>1?' passeios':' passeio')+', que somam '+money(r.passFora)+'.':'';
+    /* resumo */
+    $('s-dest').innerHTML=S.destino&&!(isEx&&S.destino==='Destino de exemplo')?S.destino.replace(/</g,'&lt;'):'Sua <em>viagem</em>';
+    $('s-total').textContent=money(r.total);$('s-teto').textContent=teto?money(teto):'Não definido';
+    var chip=$('s-chip'),lab=$('s-saldo-l'),sd=$('s-saldo');
+    if(!teto){chip.className='chip nd';chip.textContent='Defina o teto';lab.textContent='Saldo';sd.textContent='R$ 0';}
+    else if(r.saldo>=0){chip.className='chip ok';chip.textContent='Dentro do teto';lab.textContent='Sobra';sd.textContent=money(r.saldo);}
+    else{chip.className='chip over';chip.textContent='Acima do teto';lab.textContent='Falta';sd.textContent=money(-r.saldo);}
+    $('b-total').textContent=money(r.total);$('b-l').textContent=!teto?'Saldo':(r.saldo>=0?'Sobra':'Falta');$('b-saldo').textContent=!teto?'R$ 0':money(Math.abs(r.saldo));
+    var items=[['Transporte ('+meioN+')',r.transp],['Hospedagem no destino',r.hosp],['Refeições',r.ref],['Passeios',r.pass],['Extras',r.extras],['Folga para imprevisto',r.folga]];
+    $('s-brk').innerHTML=items.map(function(it){
+      var w=r.total?Math.round(it[1]/r.total*100):0;
+      return '<div class="br"><div class="h"><span>'+it[0]+'</span><b>'+money(it[1])+'</b></div><div class="t"><i style="width:'+w+'%"></i></div></div>';
+    }).join('');
+    /* parcelamento */
+    var P=parcelas(S.parc.valor,S.parc.n,S.parc.primeira,S.parc.inicio),pay=$('pay');
+    if(!P.ok){pay.innerHTML='<span class="s nd">Preencha os quatro campos</span><p>Informe o valor, o número de parcelas, o vencimento da primeira e o início da viagem para conferir.</p>';}
+    else{
+      var h='';
+      if(P.depois===0){
+        h='<span class="s ok">Tudo pago até o início da viagem</span><p>'+P.n+' parcelas de <b>'+money(P.parcela)+'</b>. A última vence em '+DATA.format(P.ultima)+', antes de '+DATA.format(P.inicio)+'.</p>';
+      }else{
+        h='<span class="s late">'+P.depois+(P.depois>1?' parcelas vencem':' parcela vence')+' depois do início da viagem</span>'+
+          '<p>'+P.n+' parcelas de <b>'+money(P.parcela)+'</b>. Ficam para depois da viagem <b>'+money(P.totalDepois)+'</b>, com a última em '+DATA.format(P.ultima)+'.</p>';
+        h+=P.max>0?'<p>Para viajar com tudo pago, o máximo são <b>'+P.max+' parcelas de '+money(P.maxParcela)+'</b>. A escolha continua sendo sua.</p>':
+          '<p>A primeira parcela já vence depois do início da viagem. Para viajar com tudo pago, é preciso pagar à vista ou antecipar o início das parcelas.</p>';
+      }
+      pay.innerHTML=h;
+    }
+    S._r=null;
+  }
+
+  function resumoTexto(){
+    var r=calc(),P=parcelas(S.parc.valor,S.parc.n,S.parc.primeira,S.parc.inicio);
+    var L=['Simulador de viagem'+(S.destino&&!(isEx&&S.destino==='Destino de exemplo')?': '+S.destino:''),
+      'Total previsto: '+money(r.total),'Teto: '+(r.teto?money(r.teto):'não definido')];
+    if(r.teto)L.push((r.saldo>=0?'Sobra: ':'Falta: ')+money(Math.abs(r.saldo)));
+    L.push('','Transporte ('+(S.meio==='aviao'?'avião':'carro')+'): '+money(r.transp),'Hospedagem no destino: '+money(r.hosp),'Refeições: '+money(r.ref),'Passeios: '+money(r.pass),'Extras: '+money(r.extras),'Folga para imprevisto: '+money(r.folga));
+    if(P.ok)L.push('',P.depois===0?'Parcelas: tudo pago até o início da viagem.':'Parcelas depois do início da viagem: '+P.depois+' ('+money(P.totalDepois)+').');
+    return L.join('\n');
+  }
+
+  function bind(){
+    document.addEventListener('input',function(e){
+      var t=e.target,p=t.getAttribute&&t.getAttribute('data-path');
+      if(p){set(S,p,t.value);isEx=false;updateNote();refresh();return;}
+      var row=t.closest&&t.closest('.row');
+      if(row){
+        var i=+row.getAttribute('data-i'),k=t.getAttribute('data-k');
+        if(k==='entra')S.passeios[i].entra=t.checked;else S.passeios[i][k]=t.value;
+        isEx=false;updateNote();refresh();
+      }
+    });
+    document.addEventListener('change',function(e){
+      if(e.target.name==='meio'){S.meio=e.target.value;refresh();}
+    });
+    $('pass').addEventListener('click',function(e){
+      var i=e.target.getAttribute&&e.target.getAttribute('data-rm');
+      if(i!==null&&i!==undefined){S.passeios.splice(+i,1);renderPass();refresh();}
+    });
+    $('addp').addEventListener('click',function(){
+      S.passeios.push({nome:'',valor:'',prio:'desejavel',entra:true});isEx=false;updateNote();renderPass();refresh();
+      var ins=$('pass').querySelectorAll('[data-k=nome]');if(ins.length)ins[ins.length-1].focus();
+    });
+    $('clear').addEventListener('click',function(){S=vazio();isEx=false;fill();refresh();});
+    $('restore').addEventListener('click',function(){S=exemplo();isEx=true;fill();refresh();});
+    $('copy').addEventListener('click',function(){
+      var txt=resumoTexto(),ta=$('ptxt'),msg=$('msg');
+      ta.value=txt;
+      function fallback(){ta.className='ptxt on';ta.focus();ta.select();msg.textContent='Selecione o texto acima e copie.';}
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(function(){ta.className='ptxt';msg.textContent='Resumo copiado.';},fallback);
+        }else fallback();
+      }catch(err){fallback();}
+    });
+  }
+
+  function start(d){
+    if(d&&d.state&&d.state.v===1){S=d.state;isEx=!!d.isEx;}
+    build();fill();refresh();bind();
+  }
+  start({});
+})();
+</script>
+<script src="/viagem/plano.js"></script>
+</div>
+
+<footer>
+  <p class="logo">Flávia Schusciman</p>
+  <div class="footer-links">
+    <a href="/">Início</a>
+    <a href="/mentoria/">Mentoria</a>
+    <a href="/blog/">Blog</a>
+    <a href="https://www.instagram.com/flavia.schuscimann" target="_blank">Instagram</a>
+    <a href="/privacidade/">Política de Privacidade</a>
+  </div>
+  <p>CFP® · Planejadora Financeira · Assessora XP Investimentos</p>
+</footer>
+
+</body>
+</html>
