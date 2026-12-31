@@ -174,7 +174,7 @@
     e.preventDefault();
     erro.textContent = '';
     if (!val('aula-nome') || !val('aula-email') || !val('aula-whatsapp')) { erro.textContent = 'Preencha nome, e-mail e WhatsApp.'; return; }
-    if (!$('aula-ok').checked) { erro.textContent = 'Para fazer a inscrição, é preciso aceitar o uso dos seus dados.'; return; }
+    if (!$('aula-ok').checked) { erro.textContent = 'Para fazer a inscrição, é preciso aceitar receber as mensagens.'; return; }
     enviar.disabled = true;
     enviar.textContent = 'Enviando...';
     fetch(ENDPOINT, {
